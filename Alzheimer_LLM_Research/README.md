@@ -4,7 +4,14 @@ All executable project Python is in `01_Data_Collection.ipynb`: all 13 requested
 
 ## Setup and execution
 
-The initial workspace was empty. Python 3.14.4 is installed. Dependencies have been installed in `../.venv`; choose `../.venv/Scripts/python.exe` as your notebook kernel in a Jupyter-capable editor. On another machine, run `python -m pip install -r requirements.txt` in your chosen environment. A standalone JupyterLab interface is optional and installed separately.
+From the repository root, create a Python virtual environment and install the notebook dependencies. For example, on Windows with Python 3.13:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\Alzheimer_LLM_Research\requirements.txt
+```
+
+Open `Alzheimer_LLM_Research/01_Data_Collection.ipynb` in a Jupyter-capable editor and select `.venv/Scripts/python.exe` from the repository root as the kernel. A standalone JupyterLab interface is optional and can be installed separately.
 
 Dependencies: requests, pandas, python-dotenv, openpyxl, matplotlib, ipykernel and tzdata. NumPy is installed transitively.
 
@@ -22,7 +29,7 @@ For finalization in a fresh kernel, first run imports/configuration and function
 
 Collection creates raw openalex_query_01.json etc., candidate_papers.csv, research_dataset.xlsx and collection_summary.csv. The workbook contains Candidate_Papers, Final_Dataset, Collection_Summary and Data_Dictionary. Final_Dataset initially has headers only.
 
-Matching raw pages are cached, including successful pages from interrupted runs. Processed exports refuse to overwrite existing files, protecting screening decisions. Choose new raw and processed directories for a new snapshot or changed queries. To regenerate processed exports from unchanged cached data, change only the processed directory. Never delete a reviewed workbook merely to rerun collection.
+Matching raw pages are cached, including successful pages from interrupted runs. To reuse a cache on a later day, set `CONFIG["end_date"]` in Section 3 to the original end date. The raw JSON records it in `configuration.filter` as `to_publication_date`. Processed exports refuse to overwrite existing files, protecting screening decisions. Choose new raw and processed directories for a new snapshot or changed queries. To regenerate processed exports from unchanged cached data, change only the processed directory. Never delete a reviewed workbook merely to rerun collection.
 
 Raw archives record retrieval settings and original collection dates. Results use relevance ranking, not random sampling; seed 42 is reserved and does not make retrieval random.
 
@@ -45,11 +52,19 @@ Eight synthetic test groups cover reconstruction and malformed indexes; DOI norm
 
 Workbook checks verify four sheets, empty initial Final_Dataset, freeze panes, filters, screening dropdowns, literal text cells, long-abstract preservation in CSV, overwrite protection, final export and backups. Synthetic data remains in local variables and automatically deleted temporary directories, never research outputs. All notebook code cells are executed sequentially, with test results saved as explicitly offline outputs.
 
-**Live API testing has not been performed. No actual publications have been collected.** Add your key and run the pilot next. Phase 2 is not implemented.
+## Live pilot verification
+
+On 2 December 2026, the authenticated pilot retrieved three records per query across all six searches. All 18 records were unique and passed automated eligibility checks. The run wrote six raw JSON archives, the candidate and summary CSVs, and the screening workbook with all 18 decisions set to `Pending`.
+
+## Candidate collection for the 80–100 paper target
+
+On 2 December 2026, the non-pilot run used `papers_per_search = 17` and `max_candidates = 100`. It retrieved 100 records across six searches and removed four duplicates, leaving 96 papers with usable abstracts that passed automated eligibility checks. Raw responses are in `data/raw/` and the candidate CSV, summary CSV, and screening workbook are in `data/processed/`. All 96 candidates are marked `Pending`. Manual screening and Phase 2 are pending.
+
+To reuse this run's raw cache, use those settings with `PILOT_MODE = False` and set `CONFIG["end_date"]` to `"2026-12-02"`.
 
 ## Limitations and unresolved issues
 
-No unresolved offline failures are known. Authentication and real API response compatibility remain unverified until the pilot. Changed allowance schemas stop collection rather than guessing.
+The pilot used one page per search. The offline tests simulate following a second-page cursor. Collection stops if the allowance response schema changes.
 
 Query overlap and eligibility checks can produce fewer than 200 candidates. OpenAlex coverage, English-only selection, query wording and capped relevance ranking introduce selection bias. Metadata and retraction flags may be incomplete. Abstracts contain authors' claims, not independently verified methods; missing methodological information is not evidence of poor practice.
 
